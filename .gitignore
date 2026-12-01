@@ -5,3 +5,4 @@ next-env.d.ts
 .env*
 # Original PNGs are large. The site uses the smaller copies in public/img.
 images/
+out

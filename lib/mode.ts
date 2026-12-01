@@ -6,6 +6,10 @@ type NavigatorHints = Navigator & {
   connection?: { saveData?: boolean };
 };
 
+export function isTouch(): boolean {
+  return !matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
 function hasWebGL(strict: boolean): boolean {
   try {
     const gl = document
@@ -49,12 +53,9 @@ export function detectMode(calm: boolean): ModeResult {
   if ((nav.deviceMemory ?? 8) <= 2 || (nav.hardwareConcurrency || 8) <= 2)
     return still("low-power device");
 
-  // Phones and tablets get Lite, as in the design doc.
-  if (!matchMedia("(hover: hover) and (pointer: fine)").matches)
-    return { mode: "lite", reason: "touch device", forced: false };
-
   if (!hasWebGL(true))
     return { mode: "lite", reason: "no capable graphics chip found", forced: false };
 
-  return { mode: "full", reason: "capable desktop", forced: false };
+  // Phones also start with particles (fewer of them). A slow frame rate drops them to Lite.
+  return { mode: "full", reason: isTouch() ? "capable touch device" : "capable desktop", forced: false };
 }

@@ -4,11 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ART, PORTRAIT_QUERY } from "@/lib/art";
-import { detectMode, type ModeResult } from "@/lib/mode";
+import { detectMode, isTouch, type ModeResult } from "@/lib/mode";
 import { measureO } from "@/lib/glyph";
 import type { WaveHandle } from "@/lib/wave";
+import ContactForm from "./ContactForm";
 
 const CALM_KEY = "avystrix-calm";
+// Leave unset for the mock form. Set it at build time to send to a real endpoint.
+const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (from: number, to: number, v: number) => {
   const t = clamp((v - from) / (to - from));
@@ -22,6 +25,7 @@ export default function Experience() {
   const [booted, setBooted] = useState(false);
   const [waveReady, setWaveReady] = useState(false);
   const [debug, setDebug] = useState(false);
+  const [touch, setTouch] = useState(false);
   const [fps, setFps] = useState<number | null>(null);
 
   const diveRef = useRef<HTMLElement>(null);
@@ -78,7 +82,8 @@ export default function Experience() {
       try {
         const { createWave } = await import("@/lib/wave");
         if (cancelled) return;
-        const touch = !matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const touch = isTouch();
+        setTouch(touch);
         const handle = await createWave({
           host,
           side: touch ? 200 : 300, // 40,000 dots on touch screens, 90,000 on desktop
@@ -261,7 +266,10 @@ export default function Experience() {
     window.scrollTo({ top: dive.offsetTop + dive.offsetHeight - window.innerHeight, behavior: "smooth" });
   }, [mode]);
 
-  const hint = mode === "full" ? "Go on, touch the water." : mode === "lite" ? "Go on, tap the water." : null;
+  const hint =
+    mode === "full"
+      ? touch ? "Tap the water, or swipe it sideways." : "Go on, touch the water."
+      : mode === "lite" ? "Go on, tap the water." : null;
 
   return (
     <div className={`site mode-${mode}`}>
@@ -335,9 +343,9 @@ export default function Experience() {
         </section>
 
         <section className="next" id="contact">
-          <p className="eyebrow">Prototype 1</p>
-          <h2>The reef comes next.</h2>
-          <p>Services and the contact form are not part of this build yet.</p>
+          <h2>Got something to build?</h2>
+          <p>Tell us where you want to go.</p>
+          <ContactForm endpoint={CONTACT_ENDPOINT} />
         </section>
       </main>
 

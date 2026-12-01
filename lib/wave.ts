@@ -353,26 +353,64 @@ export async function createWave(options: WaveOptions): Promise<WaveHandle> {
     rippleAge = 0;
     u.uRipple.value.set(at.x, at.y, 0);
   };
-  const onMove = (event: PointerEvent) => {
+  const push = (event: PointerEvent) => {
     const p = toImage(event);
     if (!pointerOn) previous.copy(p);
     pointer.copy(p);
     pointerOn = true;
   };
+  const release = () => { pointerOn = false; };
+
+  // Fingers: a tap makes a ripple, a sideways drag pushes the dots,
+  // and an up or down swipe is left to the browser so the page scrolls.
+  let touch: { id: number; x: number; y: number; at: number; kind: "unknown" | "drag" | "scroll" } | null = null;
+
   const onDown = (event: PointerEvent) => {
     if ((event.target as Element).closest("a, button")) return;
-    onMove(event);
-    ripple(pointer);
+    if (event.pointerType === "mouse") {
+      push(event);
+      ripple(pointer);
+    } else if (event.isPrimary) {
+      touch = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, kind: "unknown" };
+    }
   };
-  const onLeave = () => { pointerOn = false; };
-  const onUp = (event: PointerEvent) => { if (event.pointerType !== "mouse") onLeave(); };
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerType === "mouse") {
+      push(event);
+      return;
+    }
+    if (!touch || touch.id !== event.pointerId) return;
+    if (touch.kind === "unknown") {
+      const dx = Math.abs(event.clientX - touch.x);
+      const dy = Math.abs(event.clientY - touch.y);
+      if (Math.max(dx, dy) < 8) return;
+      touch.kind = dx > dy ? "drag" : "scroll";
+    }
+    if (touch.kind === "drag") push(event);
+  };
+  const onUp = (event: PointerEvent) => {
+    if (event.pointerType === "mouse") return;
+    if (!touch || touch.id !== event.pointerId) return;
+    if (touch.kind === "unknown" && event.timeStamp - touch.at < 600) ripple(toImage(event));
+    touch = null;
+    release();
+  };
+  // The browser cancels the pointer when it starts scrolling the page.
+  const onCancel = (event: PointerEvent) => {
+    if (touch?.id === event.pointerId) touch = null;
+    release();
+  };
+  const onLeave = (event: PointerEvent) => {
+    if (event.pointerType === "mouse") release();
+  };
+
   // Listen on the whole stage, because the headline sits on top of the canvas.
-  const stage = host.parentElement ?? host;
+  const stage = host.parentElement?.closest<HTMLElement>(".stage") ?? host;
   stage.addEventListener("pointermove", onMove, { passive: true });
   stage.addEventListener("pointerdown", onDown, { passive: true });
   stage.addEventListener("pointerleave", onLeave);
   stage.addEventListener("pointerup", onUp);
-  stage.addEventListener("pointercancel", onLeave);
+  stage.addEventListener("pointercancel", onCancel);
 
   const onLost = (event: Event) => {
     event.preventDefault();
@@ -459,7 +497,7 @@ export async function createWave(options: WaveOptions): Promise<WaveHandle> {
       stage.removeEventListener("pointerdown", onDown);
       stage.removeEventListener("pointerleave", onLeave);
       stage.removeEventListener("pointerup", onUp);
-      stage.removeEventListener("pointercancel", onLeave);
+      stage.removeEventListener("pointercancel", onCancel);
       canvas.removeEventListener("webglcontextlost", onLost);
       geometry.dispose();
       quad.dispose();

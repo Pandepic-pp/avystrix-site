@@ -129,6 +129,14 @@ h1 {
   pointer-events: none;
 }
 
+/* Particles: the browser keeps up and down swipes and pinch zoom. Sideways drags go to the water. */
+.mode-full .stage {
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 /* Portal */
 .water { z-index: 3; pointer-events: none; clip-path: circle(0 at 50% 50%); }
 .water img { object-fit: cover; object-position: 50% 0; }
@@ -155,6 +163,41 @@ h1 {
   background: var(--abyss);
 }
 .next h2 { font: 700 clamp(30px, 4vw, 52px) / 1.1 var(--display); letter-spacing: -0.02em; }
+
+/* Contact form (shown only when an endpoint is configured) */
+.contact-form { display: grid; gap: 16px; width: min(560px, 100%); margin: 16px auto 0; text-align: left; }
+.contact-form > label { display: grid; gap: 6px; font-size: 15px; }
+.contact-form input:not([type="checkbox"]), .contact-form textarea {
+  width: 100%;
+  padding: 13px 14px;
+  background: var(--deep);
+  border: 1.5px solid rgba(156, 201, 197, 0.4);
+  border-radius: 10px;
+  color: var(--foam);
+  font: 400 16px/1.4 var(--body);
+}
+.contact-form textarea { resize: vertical; }
+.contact-form fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.contact-form legend { margin-bottom: 8px; font-size: 15px; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.chip span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(156, 201, 197, 0.4);
+  border-radius: 999px;
+  font-size: 15px;
+}
+.chip input:checked + span { background: var(--foam); border-color: var(--foam); color: var(--abyss); }
+.chip input:focus-visible + span { outline: 3px solid var(--mist); outline-offset: 3px; }
+.form-test { padding: 12px 14px; border: 1.5px solid var(--sunset); border-radius: 10px; font-size: 15px; }
+.trap { position: absolute; left: -10000px; }
+.form-note { font-size: 14px; color: var(--mist); }
+.button:disabled { opacity: 0.6; cursor: wait; }
+.form-error { color: #ffb38a; }
+.form-done { margin-top: 16px; font-size: 20px; }
 
 /* Still mode: no pinning and no zoom. The underwater scene is a normal section. */
 .mode-still .dive { height: auto; }
