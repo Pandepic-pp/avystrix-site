@@ -3,13 +3,16 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
+import Effects from "@/components/Effects";
+import { SITE } from "@/lib/site";
+
+// Search engines are told to stay away until the site is built with
+// NEXT_PUBLIC_ALLOW_INDEXING=true. See README.md.
+const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
 
 export const metadata: Metadata = {
-  title: "Avystrix: Web, App, ERP and AI Development Studio",
-  description:
-    "Websites, apps, business software and AI systems, plus the SEO, GEO and marketing that get them found.",
-  // Prototype only. Remove this before the real launch.
-  robots: { index: false, follow: false },
+  metadataBase: new URL(SITE.url),
+  robots: { index: allowIndexing, follow: allowIndexing },
 };
 
 export const viewport: Viewport = { themeColor: "#031A29" };
@@ -17,7 +20,10 @@ export const viewport: Viewport = { themeColor: "#031A29" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Effects />
+      </body>
     </html>
   );
 }

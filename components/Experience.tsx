@@ -7,11 +7,8 @@ import { ART, PORTRAIT_QUERY } from "@/lib/art";
 import { detectMode, isTouch, type ModeResult } from "@/lib/mode";
 import { measureO } from "@/lib/glyph";
 import type { WaveHandle } from "@/lib/wave";
-import ContactForm from "./ContactForm";
+import { useCalm } from "@/lib/use-calm";
 
-const CALM_KEY = "avystrix-calm";
-// Leave unset for the mock form. Set it at build time to send to a real endpoint.
-const CONTACT_ENDPOINT = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (from: number, to: number, v: number) => {
   const t = clamp((v - from) / (to - from));
@@ -21,7 +18,7 @@ const smooth = (from: number, to: number, v: number) => {
 export default function Experience() {
   // The server always renders the Still version. Effects are added in the browser.
   const [info, setInfo] = useState<ModeResult>({ mode: "still", reason: "loading", forced: false });
-  const [calm, setCalm] = useState(false);
+  const calm = useCalm();
   const [booted, setBooted] = useState(false);
   const [waveReady, setWaveReady] = useState(false);
   const [debug, setDebug] = useState(false);
@@ -44,9 +41,6 @@ export default function Experience() {
   const mode = info.mode;
 
   useEffect(() => {
-    let saved = false;
-    try { saved = localStorage.getItem(CALM_KEY) === "1"; } catch {}
-    setCalm(saved);
     setDebug(new URLSearchParams(location.search).has("debug"));
     setBooted(true);
   }, []);
@@ -60,12 +54,16 @@ export default function Experience() {
     return () => query.removeEventListener("change", apply);
   }, [booted, calm]);
 
-  const toggleCalm = () => {
-    const next = !calm;
-    try { localStorage.setItem(CALM_KEY, next ? "1" : "0"); } catch {}
-    window.scrollTo(0, 0);
-    setCalm(next);
-  };
+  // A link such as /#services scrolls before the hero grows to its final height,
+  // so go to the target again once the mode is known.
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (info.reason === "loading" || jumped.current) return;
+    jumped.current = true;
+    if (location.hash.length < 2) return;
+    const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [info.reason]);
 
   // Particle wave (Full mode only). The 3D code is downloaded only here.
   useEffect(() => {
@@ -273,18 +271,6 @@ export default function Experience() {
 
   return (
     <div className={`site mode-${mode}`}>
-      <header className="top">
-        <a className="brand" href="#top">Avystrix</a>
-        <div className="top-actions">
-          <button type="button" className="calm" aria-pressed={calm} onClick={toggleCalm}>
-            <span className="dot" aria-hidden="true" />
-            Calm mode
-          </button>
-          <a className="button primary small" href="#contact">Start a project</a>
-        </div>
-      </header>
-
-      <main id="top">
         <section className="dive" ref={diveRef}>
           <div className="stage" ref={stageRef}>
             <div className="surface" ref={surfaceRef}>
@@ -340,14 +326,9 @@ export default function Experience() {
               <path ref={ringPathRef} fillRule="evenodd" />
             </svg>
           </div>
+          {/* Scroll target for the depth meter: the point where the dive is complete. */}
+          <span className="dive-marker" id="underwater" aria-hidden="true" />
         </section>
-
-        <section className="next" id="contact">
-          <h2>Got something to build?</h2>
-          <p>Tell us where you want to go.</p>
-          <ContactForm endpoint={CONTACT_ENDPOINT} />
-        </section>
-      </main>
 
       {debug && (
         <p className="debug" role="status">

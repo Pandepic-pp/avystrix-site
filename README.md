@@ -1,7 +1,7 @@
-# Avystrix website: prototype 1
+# Avystrix website: version 1
 
-Hero with particle wave, letter portal through the "o" in "beyond", still image fallback,
-reduced motion support and Calm mode.
+Home page (particle wave, letter portal, services, case study, process, contact), four
+service pages, About, Privacy and a "page not found" page.
 
 ## Run on your computer
 Needs Node.js 20.9 or newer (check with `node -v`) and about 1 GB of free disk space.
@@ -32,6 +32,38 @@ Run `ipconfig` and find the IPv4 Address of your Wi-Fi adapter. On the phone ope
 
 Press Ctrl+C to stop the server. If a firewall blocks the phone on a company computer,
 do not change company security settings. Use a personal computer.
+
+## Put it on your server
+
+1. Run `npm run build`.
+2. Upload everything inside `out` to your web folder, keeping the folders as they are.
+   Replace the old files, including the `_next` folder.
+3. Open these on the live site and check they load:
+   `/`, `/about/`, `/services/run/`, `/privacy/`, `/sitemap.xml`
+4. Open a made up address such as `/abc`. To show the site's own "not found" page, your
+   web server must be told to use `404.html`. On Nginx that is `error_page 404 /404.html;`.
+   On Apache it is `ErrorDocument 404 /404.html`.
+
+`npm run preview` serves the built `out` folder on your computer.
+
+## Search engines
+
+The site is hidden from search engines (`noindex`) by default. When the contact details,
+page text and privacy page are final, build with indexing turned on.
+
+PowerShell:
+
+    $env:NEXT_PUBLIC_ALLOW_INDEXING="true"; npm run build
+
+Command Prompt:
+
+    set NEXT_PUBLIC_ALLOW_INDEXING=true&& npm run build
+
+The setting lasts until you close that window. Check that `out/index.html` contains
+`content="index, follow"` before uploading.
+
+Page titles, descriptions, the social preview image, `sitemap.xml`, `robots.txt` and
+organization data are already included. No analytics tool is installed.
 
 ## Modes
 
@@ -78,20 +110,21 @@ put a key in it. Add rate limiting on your host before launch.
 
 | What | File |
 | --- | --- |
-| Text and page structure | components/Experience.tsx |
-| Colors and layout | app/globals.css |
-| Spring, push strength, ripple | lib/wave.ts (the `physics` shader) |
-| Number of dots | components/Experience.tsx (`side`: 300 = 90,000) |
-| When Full, Lite or Still is used | lib/mode.ts |
-| Touch gestures | lib/wave.ts (`onDown`, `onMove`) |
-| Form fields | components/ContactForm.tsx, lib/contact-fields.ts |
-| Image cropping | lib/art.ts |
-
-## Differences from the design doc
-- Plain three.js instead of React Three Fiber, to keep the code smaller.
-- Dots cover only the parts that differ from the plain sky and sea.
+| Email and WhatsApp number (shown only when filled in) | `lib/site.ts` |
+| Service cards, service pages, questions, process steps | `lib/site.ts` |
+| Home sections below the hero | `components/HomeSections.tsx` |
+| Hero words and the portal | `components/Experience.tsx` |
+| About page | `app/about/page.tsx` |
+| Privacy page | `app/privacy/page.tsx` |
+| Header and footer | `components/SiteHeader.tsx`, `components/SiteFooter.tsx` |
+| Jelly cards and cursor ripple | `components/Effects.tsx` |
+| Depth meter labels | `components/DepthMeter.tsx` |
+| Colors and layout | `app/globals.css` |
+| Tab icon (placeholder) | `app/icon.svg` |
+| Hero image files and crop | `lib/art.ts`, `public/img` |
+| Particle behaviour | `lib/wave.ts` |
 
 ## Not in this build
-Services, jelly cards, real email sending, gravity scene and voyage.
-The contact form is a mock until email is connected. The page is set to noindex, and
-the social preview image is prepared but not yet linked. Change both before launch.
+
+Gravity effect (planned for 1.1), boat voyage (planned for 2), sound, final logo,
+real email sending and analytics.
