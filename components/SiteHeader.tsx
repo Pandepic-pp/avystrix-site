@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { NAV, SITE } from "@/lib/site";
+import { NAV } from "@/lib/site";
 import { setCalm, useCalm } from "@/lib/use-calm";
+import Logo from "./Logo";
 
 export default function SiteHeader() {
   const calm = useCalm();
@@ -44,7 +45,7 @@ export default function SiteHeader() {
   return (
     <header className={`top ${solid || open ? "solid" : ""}`}>
       <a className="skip" href="#main">Skip to content</a>
-      <a className="brand" href="/">{SITE.name}</a>
+      <a className="brand" href="/"><Logo variant="header" /></a>
       <nav className="nav-wide" aria-label="Main">
         {NAV.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
       </nav>

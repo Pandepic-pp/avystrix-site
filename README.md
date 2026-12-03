@@ -120,11 +120,11 @@ put a key in it. Add rate limiting on your host before launch.
 | Jelly cards and cursor ripple | `components/Effects.tsx` |
 | Depth meter labels | `components/DepthMeter.tsx` |
 | Colors and layout | `app/globals.css` |
-| Tab icon (placeholder) | `app/icon.svg` |
+| Logo, tab icon, home-screen icon, link preview image | Generated from the brand files: run `python3 brand/source/web.py` (writes `components/Logo.tsx`, `app/icon.svg`, `app/apple-icon.png`, `public/img/logo.png`, `public/img/social-preview-logo.jpg`) |
 | Hero image files and crop | `lib/art.ts`, `public/img` |
 | Particle behaviour | `lib/wave.ts` |
 
 ## Not in this build
 
-Gravity effect (planned for 1.1), boat voyage (planned for 2), sound, final logo,
+Gravity effect (planned for 1.1), boat voyage (planned for 2), sound,
 real email sending and analytics.
