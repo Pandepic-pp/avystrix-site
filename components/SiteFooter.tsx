@@ -1,12 +1,13 @@
 import { NAV, SERVICES, SITE } from "@/lib/site";
 import DirectContact from "./DirectContact";
+import Logo from "./Logo";
 
 export default function SiteFooter() {
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
         <div>
-          <p className="footer-brand">{SITE.name}</p>
+          <p className="footer-brand"><Logo variant="footer" /></p>
           <p>{SITE.description}</p>
           <DirectContact />
         </div>

@@ -14,7 +14,7 @@ const organization = {
   "@type": "Organization",
   name: SITE.name,
   url: SITE.url,
-  logo: `${SITE.url}/icon.svg`,
+  logo: `${SITE.url}/img/logo.png`,
   description: SITE.description,
   ...(SITE.email ? { email: SITE.email } : {}),
 };
